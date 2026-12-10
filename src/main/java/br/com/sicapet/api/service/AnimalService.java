@@ -32,6 +32,24 @@ public class AnimalService {
     public AnimalResponse buscar(Long id){
         return toResponse(animalRepository.findById(id).orElseThrow(()->new ResourceNotFoundException("Animal não encontrado: "+id)));
     }
+
+public AnimalResponse atualizar(Long id, AnimalRequest r) {
+
+    Animal animal = animalRepository.findById(id)
+            .orElseThrow(() ->
+                new ResourceNotFoundException("Animal não encontrado: " + id));
+
+    Tutor tutor = tutorService.buscar(r.idTutor());
+
+    animal.setTipo(r.tipo());
+    animal.setSexo(r.sexo());
+    animal.setQuantidade(r.quantidade());
+    animal.setTutor(tutor);
+    animal.setBairro(tutor.getBairro());
+
+    return toResponse(animalRepository.save(animal));
+}
+
     public void excluir(Long id){if(!animalRepository.existsById(id)) throw new ResourceNotFoundException("Animal não encontrado: "+id); animalRepository.deleteById(id);}
     public RelatorioResponse relatorio(String bairro, TipoAnimal tipo){
         long total=0,caes=0,gatos=0;

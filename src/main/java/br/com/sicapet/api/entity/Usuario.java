@@ -22,6 +22,10 @@ public class Usuario {
 
     @Column(nullable = false)
     private boolean ativo = true;
+   
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private PerfilUsuario perfil = PerfilUsuario.ADMIN;
 
     public Usuario() {
     }
@@ -67,5 +71,12 @@ public class Usuario {
 
     public void setAtivo(boolean ativo) {
         this.ativo = ativo;
+    }
+    public PerfilUsuario getPerfil() {
+        return perfil;
+    }
+
+    public void setPerfil(PerfilUsuario perfil) {
+        this.perfil = perfil;
     }
 }

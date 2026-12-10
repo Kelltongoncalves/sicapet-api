@@ -34,4 +34,9 @@ public class GlobalExceptionHandler {
         Map<String,Object> m=new LinkedHashMap<>();
         m.put("status",status); m.put("erro",message); m.put("dataHora",LocalDateTime.now()); return m;
     }
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<?> badRequest(IllegalArgumentException e) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+            .body(body(409, e.getMessage()));
+    }
 }

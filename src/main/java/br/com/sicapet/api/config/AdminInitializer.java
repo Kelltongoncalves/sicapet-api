@@ -1,6 +1,6 @@
 
 package br.com.sicapet.api.config;
-
+import br.com.sicapet.api.entity.PerfilUsuario;
 import br.com.sicapet.api.entity.Usuario;
 import br.com.sicapet.api.repository.UsuarioRepository;
 import org.springframework.beans.factory.annotation.Value;
@@ -34,6 +34,7 @@ public class AdminInitializer {
                     email,
                     passwordEncoder.encode(senha)
                 );
+                admin.setPerfil(PerfilUsuario.ADMIN);
 
                 repository.save(admin);
                 System.out.println("Administrador inicial criado.");

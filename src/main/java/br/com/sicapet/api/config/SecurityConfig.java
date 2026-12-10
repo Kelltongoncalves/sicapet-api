@@ -47,21 +47,23 @@ public class SecurityConfig {
 
         return registration;
     }
+
     @Bean
     public UserDetailsService userDetailsService(
-            UsuarioRepository repository) {
+        UsuarioRepository repository) {
 
-        return email -> repository.findByEmail(email)
-            .map(usuario -> User.withUsername(usuario.getEmail())
-                .password(usuario.getSenha())
-                .roles("ADMIN")
-                .disabled(!usuario.isAtivo())
-                .build())
-            .orElseThrow(() ->
-                new UsernameNotFoundException(
-                    "Administrador não encontrado"
-                ));
+    return email -> repository.findByEmail(email)
+        .map(usuario -> User.withUsername(usuario.getEmail())
+            .password(usuario.getSenha())
+            .roles(usuario.getPerfil().name())
+            .disabled(!usuario.isAtivo())
+            .build())
+        .orElseThrow(() ->
+            new UsernameNotFoundException(
+                "Usuário não encontrado"
+            ));
     }
+
 
     @Bean
     public AuthenticationManager authenticationManager(
@@ -102,12 +104,45 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
             	    .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
             	    .requestMatchers("/error").permitAll()
-            	    .requestMatchers("/api/auth/login").permitAll()
+
+            	    // Login e documentação
+            	    .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
             	    .requestMatchers(
             	        "/swagger-ui/**",
             	        "/v3/api-docs/**"
             	    ).permitAll()
+
+            	    // Requisições CORS
             	    .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+
+            	    // Gerenciamento de usuários: somente ADMIN
+            	    .requestMatchers("/api/usuarios/**").hasRole("ADMIN")
+
+            	    // Consultas: ADMIN e OPERADOR
+            	    .requestMatchers(HttpMethod.GET,
+            	        "/api/tutores/**",
+            	        "/api/animais/**",
+            	        "/api/relatorios/**"
+            	    ).hasAnyRole("ADMIN", "OPERADOR")
+
+            	    // Cadastros: ADMIN e OPERADOR
+            	    .requestMatchers(HttpMethod.POST,
+            	        "/api/tutores/**",
+            	        "/api/animais/**"
+            	    ).hasAnyRole("ADMIN", "OPERADOR")
+
+            	    // Edições: somente ADMIN
+            	    .requestMatchers(HttpMethod.PUT,
+            	        "/api/tutores/**",
+            	        "/api/animais/**"
+            	    ).hasRole("ADMIN")
+
+            	    // Exclusões: somente ADMIN
+            	    .requestMatchers(HttpMethod.DELETE,
+            	        "/api/tutores/**",
+            	        "/api/animais/**"
+            	    ).hasRole("ADMIN")
+
             	    .anyRequest().authenticated()
             	)
             .addFilterBefore(
@@ -124,7 +159,7 @@ public class SecurityConfig {
 
         configuration.setAllowedOriginPatterns(List.of("*"));
         configuration.setAllowedMethods(
-            List.of("GET", "POST", "PUT", "DELETE", "OPTIONS")
+            List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
         );
         configuration.setAllowedHeaders(List.of("*"));
         configuration.setAllowCredentials(false);

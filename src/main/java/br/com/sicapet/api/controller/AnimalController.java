@@ -25,4 +25,13 @@ public class AnimalController {
     }
     @GetMapping("/{id}") public AnimalResponse buscar(@PathVariable Long id){return service.buscar(id);}
     @DeleteMapping("/{id}") @ResponseStatus(HttpStatus.NO_CONTENT) public void excluir(@PathVariable Long id){service.excluir(id);}
+
+@PutMapping("/{id}")
+public ResponseEntity<AnimalResponse> atualizar(
+        @PathVariable Long id,
+        @Valid @RequestBody AnimalRequest request) {
+
+    return ResponseEntity.ok(service.atualizar(id, request));
+}
+
 }
