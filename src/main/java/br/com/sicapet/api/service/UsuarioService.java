@@ -2,6 +2,7 @@
 package br.com.sicapet.api.service;
 
 import br.com.sicapet.api.dto.UsuarioRequest;
+import br.com.sicapet.api.entity.PerfilUsuario;
 import br.com.sicapet.api.dto.UsuarioResponse;
 import br.com.sicapet.api.entity.Usuario;
 import br.com.sicapet.api.repository.UsuarioRepository;
@@ -63,12 +64,37 @@ public class UsuarioService {
             usuario.isAtivo()
         );
     }
-    public UsuarioResponse alterarStatus(Long id, boolean ativo) {
+    public UsuarioResponse alterarStatus(
+            Long id,
+            boolean ativo,
+            String emailLogado) {
 
         Usuario usuario = repository.findById(id)
             .orElseThrow(() -> new ResourceNotFoundException(
                 "Usuário não encontrado."
             ));
+
+        // Impedir que o usuário bloqueie a própria conta
+        if (!ativo && usuario.getEmail().equalsIgnoreCase(emailLogado)) {
+            throw new IllegalArgumentException(
+                "Você não pode bloquear sua própria conta."
+            );
+        }
+
+        // Impedir o bloqueio do último administrador ativo
+        if (!ativo
+                && usuario.getPerfil() == PerfilUsuario.ADMIN
+                && usuario.isAtivo()) {
+
+            long administradoresAtivos =
+                repository.countByPerfilAndAtivoTrue(PerfilUsuario.ADMIN);
+
+            if (administradoresAtivos <= 1) {
+                throw new IllegalArgumentException(
+                    "Não é possível bloquear o último administrador ativo do sistema."
+                );
+            }
+        }
 
         usuario.setAtivo(ativo);
 
@@ -76,8 +102,7 @@ public class UsuarioService {
 
         return toResponse(usuarioAtualizado);
     }
-
-public UsuarioResponse atualizar(
+    public UsuarioResponse atualizar(
         Long id,
         UsuarioAtualizacaoRequest request) {
 
@@ -92,6 +117,20 @@ public UsuarioResponse atualizar(
         throw new IllegalArgumentException(
             "Já existe outro usuário cadastrado com este e-mail."
         );
+    }
+ // Impedir que o último administrador ativo perca o perfil ADMIN
+    if (usuario.isAtivo()
+            && usuario.getPerfil() == PerfilUsuario.ADMIN
+            && request.perfil() == PerfilUsuario.OPERADOR) {
+
+        long administradoresAtivos =
+            repository.countByPerfilAndAtivoTrue(PerfilUsuario.ADMIN);
+
+        if (administradoresAtivos <= 1) {
+            throw new IllegalArgumentException(
+                "Não é possível retirar o perfil de administrador do último administrador ativo."
+            );
+        }
     }
 
     usuario.setNome(request.nome());

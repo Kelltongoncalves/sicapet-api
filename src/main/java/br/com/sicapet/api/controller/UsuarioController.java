@@ -1,6 +1,6 @@
 
 package br.com.sicapet.api.controller;
-
+import org.springframework.security.core.Authentication;
 import br.com.sicapet.api.dto.UsuarioRequest;
 import br.com.sicapet.api.dto.UsuarioResponse;
 import br.com.sicapet.api.service.UsuarioService;
@@ -41,13 +41,23 @@ public class UsuarioController {
         return ResponseEntity.ok(service.listar());
     }
     @PatchMapping("/{id}/bloquear")
-    public ResponseEntity<UsuarioResponse> bloquear(@PathVariable Long id) {
-        return ResponseEntity.ok(service.alterarStatus(id, false));
+    public ResponseEntity<UsuarioResponse> bloquear(
+            @PathVariable Long id,
+            Authentication authentication) {
+
+        return ResponseEntity.ok(
+            service.alterarStatus(id, false, authentication.getName())
+        );
     }
 
     @PatchMapping("/{id}/desbloquear")
-    public ResponseEntity<UsuarioResponse> desbloquear(@PathVariable Long id) {
-        return ResponseEntity.ok(service.alterarStatus(id, true));
+    public ResponseEntity<UsuarioResponse> desbloquear(
+            @PathVariable Long id,
+            Authentication authentication) {
+
+        return ResponseEntity.ok(
+            service.alterarStatus(id, true, authentication.getName())
+        );
     }
     @PutMapping("/{id}")
     public ResponseEntity<UsuarioResponse> atualizar(
