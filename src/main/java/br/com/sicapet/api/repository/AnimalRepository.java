@@ -8,4 +8,5 @@ public interface AnimalRepository extends JpaRepository<Animal, Long> {
     List<Animal> findByTipo(TipoAnimal tipo);
     List<Animal> findByBairroContainingIgnoreCaseAndTipo(String bairro, TipoAnimal tipo);
     long countByTipo(TipoAnimal tipo);
+    boolean existsByTutor_Id(Long tutorId);
 }

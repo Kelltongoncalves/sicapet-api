@@ -48,4 +48,13 @@ public class TutorController {
         service.excluir(id);
         return ResponseEntity.noContent().build();
     }
+    @PatchMapping("/{id}/inativar")
+    public ResponseEntity<TutorResponse> inativar(@PathVariable Long id) {
+        return ResponseEntity.ok(service.inativar(id));
+    }
+
+    @PatchMapping("/{id}/ativar")
+    public ResponseEntity<TutorResponse> ativar(@PathVariable Long id) {
+        return ResponseEntity.ok(service.ativar(id));
+    }
 }

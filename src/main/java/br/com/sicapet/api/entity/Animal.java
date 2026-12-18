@@ -7,7 +7,8 @@ import jakarta.persistence.*;
 public class Animal {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-
+    @Column(length = 100)
+    private String nome;
     @Enumerated(EnumType.STRING)
     @Column(nullable=false, length=20)
     private TipoAnimal tipo;
@@ -28,6 +29,13 @@ public class Animal {
 
     public Animal() {}
     public Long getId(){return id;} public void setId(Long id){this.id=id;}
+    public String getNome() {
+        return nome;
+    }
+
+    public void setNome(String nome) {
+        this.nome = nome;
+    }
     public TipoAnimal getTipo(){return tipo;} public void setTipo(TipoAnimal tipo){this.tipo=tipo;}
     public SexoAnimal getSexo(){return sexo;} public void setSexo(SexoAnimal sexo){this.sexo=sexo;}
     public Integer getQuantidade(){return quantidade;} public void setQuantidade(Integer quantidade){this.quantidade=quantidade;}

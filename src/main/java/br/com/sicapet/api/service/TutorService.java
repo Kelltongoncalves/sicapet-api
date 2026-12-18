@@ -2,6 +2,7 @@
 package br.com.sicapet.api.service;
 
 import br.com.sicapet.api.dto.*;
+import br.com.sicapet.api.repository.AnimalRepository;
 import br.com.sicapet.api.entity.Tutor;
 import br.com.sicapet.api.exception.ResourceNotFoundException;
 import br.com.sicapet.api.repository.TutorRepository;
@@ -11,11 +12,13 @@ import java.util.List;
 @Service
 public class TutorService {
 
-    private final TutorRepository repository;
+	private final TutorRepository repository;
+	private final AnimalRepository animalRepository;
 
-    public TutorService(TutorRepository repository) {
-        this.repository = repository;
-    }
+	public TutorService(TutorRepository repository, AnimalRepository animalRepository) {
+	    this.repository = repository;
+	    this.animalRepository = animalRepository;
+	}
 
     public TutorResponse criar(TutorRequest r) {
         Tutor t = new Tutor();
@@ -39,6 +42,21 @@ public class TutorService {
         return repository.findById(id)
                 .orElseThrow(() ->
                     new ResourceNotFoundException("Tutor não encontrado: " + id));
+    }
+    public TutorResponse inativar(Long id) {
+        Tutor tutor = buscar(id);
+
+        tutor.setAtivo(false);
+
+        return toResponse(repository.save(tutor));
+    }
+
+    public TutorResponse ativar(Long id) {
+        Tutor tutor = buscar(id);
+
+        tutor.setAtivo(true);
+
+        return toResponse(repository.save(tutor));
     }
 
     public TutorResponse buscarResponse(Long id) {
@@ -66,11 +84,19 @@ public class TutorService {
                 t.getCpf(),
                 t.getTelefone(),
                 t.getEmail(),
-                t.getBairro()
+                t.getBairro(),
+                t.isAtivo()
         );
     }
     public void excluir(Long id) {
         Tutor tutor = buscar(id);
+
+        if (animalRepository.existsByTutor_Id(id)) {
+            throw new IllegalArgumentException(
+                "Não é possível excluir este tutor porque existem animais vinculados a ele."
+            );
+        }
+
         repository.delete(tutor);
     }
 }

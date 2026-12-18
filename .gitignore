@@ -31,11 +31,12 @@ build/
 
 ### VS Code ###
 .vscode/
-# Banco de dados H2
+
+### Banco de dados H2 ###
 data/*.mv.db
 data/*.trace.db
 
-# Configurações locais e credenciais
+### Configurações locais e credenciais ###
 .env
 .env.*
 application-local.properties

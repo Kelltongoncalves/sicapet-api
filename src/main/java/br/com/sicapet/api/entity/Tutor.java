@@ -15,6 +15,8 @@ public class Tutor {
     @Column(nullable=false, length=20) private String telefone;
     @Column(nullable=false, length=150) private String email;
     @Column(nullable=false, length=100) private String bairro;
+    @Column(nullable = false)
+    private boolean ativo = true;
 
     public Tutor() {}
     public Long getId(){return id;} public void setId(Long id){this.id=id;}
@@ -23,4 +25,11 @@ public class Tutor {
     public String getTelefone(){return telefone;} public void setTelefone(String telefone){this.telefone=telefone;}
     public String getEmail(){return email;} public void setEmail(String email){this.email=email;}
     public String getBairro(){return bairro;} public void setBairro(String bairro){this.bairro=bairro;}
+    public boolean isAtivo() {
+        return ativo;
+    }
+
+    public void setAtivo(boolean ativo) {
+        this.ativo = ativo;
+    }
 }
